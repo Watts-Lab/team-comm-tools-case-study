@@ -189,13 +189,9 @@ def fig_communication_effect():
 
     axes[0].set_ylabel("game's mean contribution\n(percent of endowment)")
 
-    style.header(
-        fig, axes,
-        "The Communication Effect in Alsobay et al. (2026)",
-        subtitle="Brackets give the difference in means, in percentage points of "
-                 "the endowment, against the games with no chat channel. The "
-                 "$p$-value comes from a Welch's $t$-test.",
-        panel_titles=True, headline_weight="bold", headline_size=14)
+    # No headline or subtitle: the paper prints the figure's title above it and
+    # explains the brackets in the note beneath it.
+    style.header(fig, axes, "", panel_titles=True)
     out = FIG_DIR / "fig0_communication_effect.png"
     fig.savefig(out)
     plt.close(fig)

@@ -267,9 +267,7 @@ def sample_line(sample):
 
 def fig_c1_when(kind="elastic net", controls="rules+timing",
                 blocks=MAIN_BLOCKS, sample=MAIN_SAMPLE, out_dir=None, stem=None,
-                variation=None,
-                headline="Conversation predicts contribution only in the Opening "
-                         "rounds,\nafter revealing contribution outcomes"):
+                variation=None, headline=None):
     """When in a game does conversation predict contribution, for each window."""
     table = read("block_delta_r2")
     sub = table[(table["binning"] == "stage") & (table["model_family"] == kind)
@@ -331,9 +329,6 @@ def fig_c1_when(kind="elastic net", controls="rules+timing",
     legend_estimate(axes[0])
     style.header(
         fig, axes,
-        # Two lines. header() draws the headline with its bottom on the reserved
-        # band, so extra lines grow upward into the margin rather than down onto
-        # the legend, and the tight bounding box takes them in.
         headline,
         subtitle=variation,
         legend_from=axes[0], ncol=3, panel_titles=True, extra_top=0.10,
@@ -477,8 +472,7 @@ N_TRACKS = 8
 
 def fig_c3_across_stages(top_n=N_TRACKS, blocks=MAIN_BLOCKS, sample=MAIN_SAMPLE,
                          out_dir=None, stem=None, variation=None,
-                         headline="Opening-round features are no longer "
-                                  "predictive in later rounds"):
+                         headline=None):
     """Do the opening features keep predicting once the game is underway?
 
     A slopegraph per window, in the form the published fig3 uses: one line per
@@ -628,39 +622,22 @@ if __name__ == "__main__":
     # Figure 2 has no model family to choose: it is one OLS per feature, clustered
     # by game, not a fit of the whole feature block.
     fig_c1_when(stem="fig1_when_talk_matters")
-    fig_c3_across_stages(stem="fig2_effects_across_stages", headline=None)
+    fig_c3_across_stages(stem="fig2_effects_across_stages")
 
     # Appendix, in the order the supplement reports them: the other sample, the
     # other model family, then the two wider windows.
-    # The headline of an appendix figure says what this run changed; the panels
-    # are the same panels as the main-text figure, so repeating its headline
-    # would leave five figures that look and read alike.
-    TALKERS = ("Robustness check: silent game-rounds dropped,\n"
-               "instead of retained with a neutral fill")
-    TALKERS_SUB = ("Otherwise as in the main text, where every round with an open "
-                   "channel is fitted.")
-    FOREST = ("Robustness check: using Random Forest\n"
-              "instead of ElasticNet")
-    FOREST_SUB = ("Otherwise as in the main text, where the penalized linear model "
-                  "is the primary family.")
-    WIDE = ("Robustness check: the wider conversation boundaries,\n"
-            "Window and Cumulative")
-    WIDE_SUB = ("Otherwise as in the main text, which bounds a conversation as Pre "
-                "or Post.")
-    fig_c1_when(sample="talkers", out_dir=APPENDIX_DIR, headline=TALKERS,
-                variation=TALKERS_SUB,
+    # No figure draws a headline or a subtitle. The paper sets each figure's title
+    # above it and says in the caption what the run changed, so a title inside the
+    # image repeats the one printed directly over it.
+    fig_c1_when(sample="talkers", out_dir=APPENDIX_DIR,
                 stem="figS1_when_talk_matters_talkers_only")
-    fig_c3_across_stages(sample="talkers", out_dir=APPENDIX_DIR, headline=TALKERS,
-                         variation=TALKERS_SUB,
+    fig_c3_across_stages(sample="talkers", out_dir=APPENDIX_DIR,
                          stem="figS2_effects_across_stages_talkers_only")
-    fig_c1_when(kind="random forest", out_dir=APPENDIX_DIR, headline=FOREST,
-                variation=FOREST_SUB,
+    fig_c1_when(kind="random forest", out_dir=APPENDIX_DIR,
                 stem="figS3_when_talk_matters_random_forest")
-    fig_c1_when(blocks=APPENDIX_BLOCKS, out_dir=APPENDIX_DIR, headline=WIDE,
-                variation=WIDE_SUB,
+    fig_c1_when(blocks=APPENDIX_BLOCKS, out_dir=APPENDIX_DIR,
                 stem="figS4_when_talk_matters_wide_windows")
     fig_c3_across_stages(blocks=APPENDIX_BLOCKS, out_dir=APPENDIX_DIR,
-                         headline=WIDE, variation=WIDE_SUB,
                          stem="figS5_effects_across_stages_wide_windows")
 
     # fig_c2_opening_features() is deliberately not part of the figure set: it is a

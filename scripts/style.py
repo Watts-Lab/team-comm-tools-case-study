@@ -27,6 +27,11 @@ FIGURE RULES - these are not preferences, and there are no exceptions.
    the label, mark the direction on the axis itself rather than explaining it in
    prose.
 
+7. A figure that goes into the paper has no headline and no subtitle. The paper
+   prints the figure's title directly above the image and its explanation in the
+   note below, so either one inside the image is a duplicate. Pass no headline to
+   `header()`; panel titles and the legend stay.
+
 `header()` implements rules 3-5; use it for every figure and do not hand-place
 titles, subtitles, or legends.
 """
