@@ -594,7 +594,8 @@ def fig_c3_across_stages(top_n=N_TRACKS, blocks=MAIN_BLOCKS, sample=MAIN_SAMPLE,
     style.header(
         fig, axes, headline, subtitle=variation,
         legend_from=axes[0][0], ncol=2, panel_titles=True, extra_top=0.34,
-        headline_weight="bold", headline_size=14, legend_borderpad=0.0)
+        headline_weight="bold", headline_size=14, legend_borderpad=0.0,
+        legend_dx=-0.065)
     note = ""
     if omitted:
         names = " and ".join(b.capitalize() for b in omitted)
