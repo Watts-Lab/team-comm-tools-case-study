@@ -134,7 +134,8 @@ def use_style():
 
 def header(fig, axes, headline, subtitle=None, legend_from=None, ncol=4,
            panel_titles=False, extra_top=0.0, headline_weight="semibold",
-           headline_size=12.5, legend_gap=0.0, legend_borderpad=0.4):
+           headline_size=12.5, legend_gap=0.0, legend_borderpad=0.4,
+           legend_dx=0.0):
     """Stack headline, subtitle and legend above the plot area, never overlapping.
 
     Each element gets its own horizontal band, measured in inches and converted to
@@ -152,6 +153,9 @@ def header(fig, axes, headline, subtitle=None, legend_from=None, ncol=4,
     :param legend_borderpad: padding inside the legend box, in font units.
         Matplotlib's default indents the first handle; pass 0 to sit the handle
         flush with the headline's left edge.
+    :param legend_dx: inches to move the legend sideways. A marker handle sits
+        centred in its handle box, so its ink starts to the right of the panel
+        titles; a small negative value lines the two up.
     :param legend_gap: inches to close up between the legend and the headline.
         The legend rises by this much and the header block shrinks with it, so the
         plot area gains the space. Zero leaves the published figures unchanged.
@@ -200,7 +204,8 @@ def header(fig, axes, headline, subtitle=None, legend_from=None, ncol=4,
         fig.legend(handles, labels, loc="lower left", ncol=ncol, frameon=False,
                    fontsize=9, handletextpad=0.5, columnspacing=1.6,
                    borderaxespad=0.0, borderpad=legend_borderpad,
-                   bbox_to_anchor=(x0, y), bbox_transform=fig.transFigure)
+                   bbox_to_anchor=(x0 + legend_dx / fig.get_size_inches()[0], y),
+                   bbox_transform=fig.transFigure)
         y += (H_LEGEND * legend_rows - legend_gap) / fig_h
     if subtitle:
         fig.text(x0, y, subtitle, ha="left", va="bottom", fontsize=9.5, color=INK,

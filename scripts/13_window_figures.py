@@ -229,7 +229,7 @@ def legend_estimate(ax):
     ax.plot([], [], "-", color=BETTER, linewidth=3.2,
             label="improves prediction")
     ax.plot([], [], "-", color=WORSE, linewidth=3.2,
-            label="makes prediction worse")
+            label="worsens prediction")
     ax.plot([], [], "-", color=NEUTRAL, linewidth=3.2,
             label="interval includes zero")
 
@@ -330,9 +330,9 @@ def fig_c1_when(kind="elastic net", controls="rules+timing",
         fig, axes,
         headline,
         subtitle=variation,
-        legend_from=axes[0], ncol=3, panel_titles=True, extra_top=0.10,
+        legend_from=axes[0], ncol=3, panel_titles=True, extra_top=0.20,
         headline_weight="bold", headline_size=14, legend_gap=0.18,
-        legend_borderpad=0.0)
+        legend_borderpad=0.0, legend_dx=-0.075)
     (out_dir / f"{stem}_caption.txt").write_text(
         CAPTION_C1 + "\n" + sample_line(sample) + "\n")
     out = out_dir / f"{stem}.png"
