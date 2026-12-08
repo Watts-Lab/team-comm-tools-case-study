@@ -312,15 +312,14 @@ def fig_c1_when(kind="elastic net", controls="rules+timing",
         # costing accuracy. Tinting the halves makes that readable at a glance.
         ax.axhspan(0, ylim[1], color=BETTER, alpha=0.05, zorder=0, linewidth=0)
         ax.axhspan(ylim[0], 0, color=WORSE, alpha=0.05, zorder=0, linewidth=0)
-        ax.set_xticks(range(len(stages)))
-        ax.set_xticklabels(
-            [f"{st.capitalize()}\n{int(b.loc[st, 'n_rounds']):,} rounds"
-             f"\n{int(b.loc[st, 'n_games'])} games" if st in b.index else
-             st.capitalize()
-             for st in stages], fontsize=8.5)
+        style.period_ticks(
+            ax, [st.capitalize() for st in stages],
+            [f"{int(b.loc[st, 'n_rounds']):,} rounds"
+             f"\n{int(b.loc[st, 'n_games'])} games" if st in b.index else ""
+             for st in stages])
         ax.set_xlim(-0.5, len(stages) - 0.5)
         ax.set_ylim(*ylim)
-        ax.set_xlabel("position of the round in its game")
+        ax.set_xlabel("position of round within game")
         ax.set_title(f"$\\bf{{{block.capitalize()}}}$\n{BLOCK_SHORT[block]}",
                      fontsize=11.5, color=style.INK, fontweight="normal",
                      loc="left", pad=12)
@@ -571,14 +570,14 @@ def fig_c3_across_stages(top_n=N_TRACKS, blocks=MAIN_BLOCKS, sample=MAIN_SAMPLE,
             ax.tick_params(axis="y", length=0)
             ax.set_yticks(ys)
             if cell == 0:
-                ax.set_yticklabels(
-                    [style.bold_label(pretty(f)) for f, _, _, _, _ in tracks],
-                    fontsize=8)
-            ax.set_title(stage.capitalize(), fontsize=10.5, color=style.INK_2,
-                         loc="left", pad=6)
+                style.feature_labels(
+                    ax, ys, [pretty(f) for f, _, _, _, _ in tracks], size=8)
+            ax.set_title(stage.capitalize(), fontsize=11.5, color=style.INK,
+                         fontweight="bold", loc="left", pad=6)
             if row == len(drawn) - 1:
                 ax.set_xlabel("change in contribution\n(percentage points) per SD"
-                              if cell == 1 else "")
+                              if cell == 1 else "", fontsize=14,
+                              fontweight="bold", color=style.INK)
         axes[row][0].annotate(
             f"$\\bf{{{block.capitalize()}}}$: {BLOCK_SHORT[block]}",
             xy=(0, 1.0), xytext=(0, 26), xycoords="axes fraction",

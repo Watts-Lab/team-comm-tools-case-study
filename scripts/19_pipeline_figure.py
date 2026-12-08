@@ -50,7 +50,7 @@ LANE_GAP = 30.0 * UNIT_PER_PT    # one question lane to the next
 # Text is near-black throughout. The grey the other figures use for secondary
 # labels is too faint at this size, where every word in the diagram is content.
 BODY_INK = style.INK
-NOTE_INK = "#3b3a37"
+NOTE_INK = style.INK
 LINE_INK = style.INK_2
 
 

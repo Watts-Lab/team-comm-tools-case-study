@@ -72,6 +72,10 @@ MAGENTA, GREEN, VIOLET = "#e87ba4", "#008300", "#4a3aa7"
 BLUE_DARK, GREEN_LIGHT, GRAY_LIGHT = "#123a63", "#86d9b0", "#a8a69d"
 SURFACE = "#fcfcfb"
 INK, INK_2, INK_MUTED = "#0b0b0b", "#52514e", "#8a8880"
+# All text is INK. The one exception is a qualifier set directly beside or under
+# the label it qualifies (a count under a period name, the aggregation in brackets
+# after a feature name), which is a mid grey that still prints legibly.
+INK_SECONDARY = INK_2
 GRID = "#e5e4df"
 
 # Roles used throughout the case study: the contrast the question is built on.
@@ -91,6 +95,9 @@ def use_style():
         "savefig.dpi": 200,
         "savefig.bbox": "tight",
         "font.size": 10,
+        # One ink for all text. Tick marks keep the lighter `xtick.color`; only
+        # their labels are set dark.
+        "text.color": INK,
         "font.family": ([FONT_NAME] if _register_font() else [])
                        + ["DejaVu Serif", "Times New Roman", "serif"],
         # Mathtext has its own font stack and ignores font.family, so $R^2$ and
@@ -106,7 +113,7 @@ def use_style():
         "axes.titleweight": "normal",
         "axes.titlelocation": "left",
         "axes.labelsize": 10,
-        "axes.labelcolor": INK_2,
+        "axes.labelcolor": INK,
         "axes.edgecolor": GRID,
         "axes.spines.top": False,
         "axes.spines.right": False,
@@ -115,6 +122,8 @@ def use_style():
         "grid.linewidth": 0.8,
         "xtick.color": INK_2,
         "ytick.color": INK_2,
+        "xtick.labelcolor": INK,
+        "ytick.labelcolor": INK,
         "xtick.labelsize": 9,
         "ytick.labelsize": 9,
         "legend.frameon": False,
@@ -194,7 +203,7 @@ def header(fig, axes, headline, subtitle=None, legend_from=None, ncol=4,
                    bbox_to_anchor=(x0, y), bbox_transform=fig.transFigure)
         y += (H_LEGEND * legend_rows - legend_gap) / fig_h
     if subtitle:
-        fig.text(x0, y, subtitle, ha="left", va="bottom", fontsize=9.5, color=INK_2,
+        fig.text(x0, y, subtitle, ha="left", va="bottom", fontsize=9.5, color=INK,
                  linespacing=1.45)
         y += H_SUB * sub_lines / fig_h
     if headline:
@@ -274,3 +283,65 @@ def bold_label(text):
     escaped = head.replace(" ", r"\ ")
     bold = rf"$\bf{{{escaped}}}$"
     return bold + (sep + tail if sep else "")
+
+
+PERIOD_SIZE = 10
+PERIOD_DETAIL_SIZE = 8.5
+
+
+def period_ticks(ax, names, details=None, name_size=PERIOD_SIZE,
+                 detail_size=PERIOD_DETAIL_SIZE):
+    """Categorical x ticks with a bold name and, optionally, plain lines under it.
+
+    The time periods (Opening, Middle, Endgame) are what a reader looks for on
+    the x axis, so the name is set bold and larger than the counts or the
+    definition beneath it. A tick label has one size and one weight, so the name
+    is the tick label and the lines beneath it are a separate annotation. The
+    axis label is pushed down by the height of those lines, because matplotlib
+    places it under the tick labels alone.
+    """
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels(names, fontsize=name_size, fontweight="bold")
+    details = [d or "" for d in (details or [])]
+    if not any(details):
+        return
+    tick = (mpl.rcParams["xtick.major.size"] + mpl.rcParams["xtick.major.pad"])
+    line = 1.2 * detail_size
+    # A name may wrap; the lines beneath start under the tallest name so that
+    # they sit on one row across the axis.
+    name_lines = max(str(n).count("\n") + 1 for n in names)
+    top = tick + 1.2 * name_size * name_lines + 1
+    for i, detail in enumerate(details):
+        if detail:
+            ax.annotate(detail, xy=(i, 0), xycoords=ax.get_xaxis_transform(),
+                        xytext=(0, -top), textcoords="offset points",
+                        ha="center", va="top", fontsize=detail_size,
+                        color=INK_SECONDARY, linespacing=1.2,
+                        annotation_clip=False)
+    n_lines = max(d.count("\n") + 1 for d in details if d)
+    ax.xaxis.labelpad = mpl.rcParams["axes.labelpad"] + n_lines * line + 1
+
+
+def feature_labels(ax, ys, names, size=8, pad=None):
+    """Row labels on the y axis: construct name bold in ink, qualifier in grey.
+
+    A tick label has one colour, so the two halves of "certainty (LIWC) [max of
+    speaker min]" are drawn as two right-aligned annotations on a shared baseline
+    and the tick labels themselves are switched off.
+    """
+    pad = mpl.rcParams["ytick.major.pad"] if pad is None else pad
+    ax.tick_params(axis="y", labelleft=False)
+    renderer = ax.figure.canvas.get_renderer()
+    kw = dict(xycoords=ax.get_yaxis_transform(), textcoords="offset points",
+              ha="right", va="baseline", fontsize=size, annotation_clip=False)
+    drop = -0.33 * size
+    for y, name in zip(ys, names):
+        head, sep, tail = name.partition(" [")
+        bold = r"$\bf{" + head.replace(" ", r"\ ") + "}$"
+        offset = pad
+        if sep:
+            note = ax.annotate("[" + tail, xy=(0, y), xytext=(-offset, drop),
+                               color=INK_SECONDARY, **kw)
+            width = note.get_window_extent(renderer).width * 72 / ax.figure.dpi
+            offset += width + 0.3 * size
+        ax.annotate(bold, xy=(0, y), xytext=(-offset, drop), color=INK, **kw)

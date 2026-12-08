@@ -31,17 +31,18 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 SPLIT_LABEL = {"learn": "Learning games", "val": "Validation games"}
 STAGE_ORDER = ["opening", "middle", "endgame"]
-STAGE_LABEL = {"opening": "Opening\n(first 3 rounds)", "middle": "Middle",
-               "endgame": "Endgame\n(last 3 rounds)"}
+STAGE_LABEL = {"opening": "Opening", "middle": "Middle", "endgame": "Endgame"}
+STAGE_DETAIL = {"opening": "(first 3 rounds)", "middle": "",
+                "endgame": "(last 3 rounds)"}
 
 # The four marks in the first figure. The first is the control; the second pools
 # every group that was given a channel, whether or not it used one, which is the
 # comparison the experiment actually randomized; the last two split that pool by
 # what the group did with the channel.
-GROUPS = [("no channel", "no chat\nchannel", style.INK_MUTED),
-          ("channel", "channel present\n(pooled)", style.VIOLET),
-          ("silent", "channel,\nnever used", style.ORANGE),
-          ("spoke", "channel,\nused", style.BLUE)]
+GROUPS = [("no channel", "(1) no chat\nchannel", style.INK_MUTED),
+          ("channel", "(2) channel\npresent", style.VIOLET),
+          ("silent", "(3) channel,\nnever used", style.ORANGE),
+          ("spoke", "(4) channel,\nused", style.BLUE)]
 
 # Each of the three channel states is tested against the same control group.
 CONTRASTS = [("channel", 0, 1), ("silent", 0, 2), ("spoke", 0, 3)]
@@ -126,7 +127,7 @@ def bracket(ax, i, j, y, label):
             linewidth=1.0, zorder=2, clip_on=False)
     ax.annotate(label, xy=((i + j) / 2, y), xytext=(0, 3),
                 textcoords="offset points", ha="center", va="bottom",
-                fontsize=8.2, color=style.INK_2, zorder=5, annotation_clip=False)
+                fontsize=8.2, color=style.INK, zorder=5, annotation_clip=False)
 
 
 def boot_ci(values, n_boot=2000):
@@ -169,10 +170,8 @@ def fig_communication_effect():
         # The group size goes in the tick label rather than beside the mark: an
         # annotation pinned to the end of an interval lands on the axis whenever
         # that interval happens to be a long one.
-        ax.set_xticks(range(len(GROUPS)))
-        ax.set_xticklabels([f"{label}\nn={len(values)}"
-                            for (_, label, _), (_, values) in zip(GROUPS, marks)],
-                           fontsize=8.5)
+        style.period_ticks(ax, [label for _, label, _ in GROUPS],
+                           [f"n={len(values)}" for _, values in marks])
         ax.set_xlim(-0.6, len(GROUPS) - 0.4)
         ax.set_ylim(top=top)
         style.panel_title(ax, f"{SPLIT_LABEL[split]} (n = {len(g)} games)")
@@ -187,7 +186,7 @@ def fig_communication_effect():
             rows.append(dict(split=split, comparison=f"{state} vs {base}",
                              **contrast(values_for(g, base), values_for(g, state))))
 
-    axes[0].set_ylabel("game's mean contribution\n(percent of endowment)")
+    axes[0].set_ylabel("mean contribution per game\n(percent of endowment)")
 
     # No headline or subtitle: the paper prints the figure's title above it and
     # explains the brackets in the note beneath it.
@@ -249,16 +248,16 @@ def fig_corpus():
         axes[0].annotate(f"median {m:.0f}", xy=(m, 1), xytext=(dx, -6),
                          xycoords=("data", "axes fraction"),
                          textcoords="offset points", ha=ha, va="top",
-                         fontsize=8.5, color=colour, zorder=5)
+                         fontsize=8.5, color=style.INK, zorder=5)
 
     axes[0].set_xlabel("rounds in the game")
     axes[0].set_ylabel("games")
     style.panel_title(axes[0], "Game length")
 
     for ax in axes[1:]:
-        ax.set_xticks(range(len(STAGE_ORDER)))
-        ax.set_xticklabels([STAGE_LABEL[s] for s in STAGE_ORDER], fontsize=8.5)
-        ax.set_xlabel("position of the round in its game")
+        style.period_ticks(ax, [STAGE_LABEL[s] for s in STAGE_ORDER],
+                           [STAGE_DETAIL[s] for s in STAGE_ORDER])
+        ax.set_xlabel("position of round within game")
     axes[1].set_ylabel("messages")
     style.panel_title(axes[1], "Temporal distribution of messages")
     axes[2].set_ylabel("percent of rounds with no message")
